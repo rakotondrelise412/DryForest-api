@@ -22,10 +22,10 @@ import org.ong.dryforest.shared.sort.SortableField;
 
 @Entity
 @Table(name = "persons")
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @NullMarked
 public class Person extends AbstractEntity {
 
@@ -42,6 +42,9 @@ public class Person extends AbstractEntity {
     @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(unique = true, nullable = false, length = 12)
+    private String cin;
+
     @Nullable
     @Column(length = 150)
     private String phoneNumber;
@@ -53,6 +56,9 @@ public class Person extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Gender gender;
+
+    @Column(nullable = false)
+    private Long salary;
 
     @Nullable
     @ManyToOne(fetch = FetchType.LAZY)

@@ -55,6 +55,15 @@ public class PersonService {
 
     public PersonDTO create(PersonDTO dto) {
 
+        String cin = dto.getCin().trim();
+
+        if (personRepository.existsByCin(cin)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une personne avec ce CIN existe déjà : " + cin
+            );
+        }
+
         if (personRepository.existsByEmail(dto.getEmail())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -76,6 +85,18 @@ public class PersonService {
     public PersonDTO update(Long id, PersonDTO dto) {
 
         Person person = getPerson(id);
+
+        String cin = dto.getCin().trim();
+
+        if (!person.getCin().equalsIgnoreCase(cin)
+                && personRepository.existsByCinAndIdNot(cin, id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une autre personne utilise déjà ce CIN : " + cin
+            );
+        }
+
 
         if (!person.getEmail().equalsIgnoreCase(dto.getEmail())
                 && personRepository.existsByEmail(dto.getEmail())) {

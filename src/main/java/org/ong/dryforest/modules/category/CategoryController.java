@@ -9,7 +9,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,7 +19,6 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public Page<CategoryDTO> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -36,7 +34,6 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public CategoryDTO getById(
             @PathVariable Long id
     ) {
@@ -45,7 +42,6 @@ public class CategoryController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('REFERENCE_CREATE')")
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryDTO create(
             @RequestBody CategoryDTO dto
@@ -55,7 +51,6 @@ public class CategoryController {
     }
 
     @PostMapping("/search")
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public SearchResult<CategoryDTO> search(
             @RequestBody CategorySearchQuery request
     ) {
@@ -64,7 +59,6 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('REFERENCE_UPDATE')")
     public CategoryDTO update(
             @PathVariable Long id,
             @RequestBody CategoryDTO dto
@@ -74,7 +68,6 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('REFERENCE_DELETE')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(
             @PathVariable Long id

@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.species.speciesZoneNeed;
 
 import lombok.RequiredArgsConstructor;
@@ -13,48 +14,42 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class SpeciesZoneNeedMapper {
 
-    private final SpeciesZoneNeedRepository repository;
     private final SpeciesRepository speciesRepository;
     private final ZoneNeedRepository zoneNeedRepository;
 
     public SpeciesZoneNeedDTO toDTO(SpeciesZoneNeed entity) {
 
-        var id = ServiceUtils.requireId(
-                entity.getId(),
-                "SpeciesZoneNeed ID must not be null"
-        );
-
-        var speciesId = ServiceUtils.requireId(
-                entity.getSpecies().getId(),
-                "Species ID must not be null"
-        );
-
-        var zoneNeedId = ServiceUtils.requireId(
-                entity.getZoneNeed().getId(),
-                "ZoneNeed ID must not be null"
-        );
-
         return new SpeciesZoneNeedDTO(
-                id,
+                ServiceUtils.requireId(
+                        entity.getId(),
+                        "SpeciesZoneNeed ID must not be null"
+                ),
                 entity.getUuid(),
-                speciesId,
-                zoneNeedId,
+                ServiceUtils.requireId(
+                        entity.getSpecies().getId(),
+                        "Species ID must not be null"
+                ),
+                ServiceUtils.requireId(
+                        entity.getZoneNeed().getId(),
+                        "ZoneNeed ID must not be null"
+                ),
                 entity.getIsSynced()
         );
     }
 
-
     public SpeciesZoneNeed toEntity(SpeciesZoneNeedDTO dto) {
 
-        SpeciesZoneNeed entity = repository.findById(dto.getId())
-        .orElseThrow(() -> new IllegalArgumentException(
-                "SpeciesZoneNeed introuvable : " + dto.getId()
-        ));
+        SpeciesZoneNeed entity = new SpeciesZoneNeed();
 
-        entity.setUuid(dto.getUuid());
-        entity.setIsSynced(
-                dto.getIsSynced()
-        );
+        updateEntity(dto, entity);
+
+        return entity;
+    }
+
+    public void updateEntity(
+            SpeciesZoneNeedDTO dto,
+            SpeciesZoneNeed entity
+    ) {
 
         Species species = ServiceUtils.getOrThrow(
                 () -> speciesRepository.findById(
@@ -67,8 +62,6 @@ public class SpeciesZoneNeedMapper {
                 "Species introuvable : " + dto.getIdSpecies()
         );
 
-        entity.setSpecies(species);
-
         ZoneNeed zoneNeed = ServiceUtils.getOrThrow(
                 () -> zoneNeedRepository.findById(
                         ServiceUtils.requireId(
@@ -80,9 +73,7 @@ public class SpeciesZoneNeedMapper {
                 "ZoneNeed introuvable : " + dto.getIdZoneNeed()
         );
 
+        entity.setSpecies(species);
         entity.setZoneNeed(zoneNeed);
-
-        return entity;
     }
-
 }

@@ -5,7 +5,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.shared.search.SearchResult;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,7 +16,6 @@ public class PersonController {
 
 
     @GetMapping
-    @PreAuthorize("hasAuthority('PERSON_READ')")
     public SearchResult<PersonDTO> findAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -27,7 +25,6 @@ public class PersonController {
 
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('PERSON_READ')")
     public PersonDTO findById(
             @PathVariable Long id
     ) {
@@ -36,7 +33,6 @@ public class PersonController {
 
 
     @PostMapping("/search")
-    @PreAuthorize("hasAuthority('PERSON_READ')")
     public SearchResult<PersonDTO> search(
             @RequestBody PersonSearchQuery request
     ) {
@@ -46,7 +42,6 @@ public class PersonController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('PERSON_CREATE')")
     public PersonDTO create(
             @Valid @RequestBody PersonDTO dto
     ) {
@@ -55,7 +50,6 @@ public class PersonController {
 
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('PERSON_UPDATE')")
     public PersonDTO update(
             @PathVariable Long id,
             @Valid @RequestBody PersonDTO dto
@@ -66,7 +60,6 @@ public class PersonController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAuthority('PERSON_DELETE')")
     public void delete(
             @PathVariable Long id
     ) {

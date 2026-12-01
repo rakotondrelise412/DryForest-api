@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.shared.base;
 
 import jakarta.persistence.Column;
@@ -19,21 +20,21 @@ import java.time.Instant;
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
-@ToString
 @Getter
 @Setter
+@ToString
 public abstract class AbstractEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     protected @Nullable Long id;
 
-    @Column(nullable = false)
     @CreatedDate
+    @Column(nullable = false, updatable = false)
     protected Instant createdAt;
 
-    @Column(nullable = false)
     @LastModifiedDate
+    @Column(nullable = false)
     protected Instant updatedAt;
 
     @Column(name = "is_deleted", nullable = false)

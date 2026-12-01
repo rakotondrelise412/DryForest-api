@@ -42,8 +42,20 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(RoutesConstants.PUBLIC).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/persons").hasAnyRole("ADMIN", "MANAGER")
+                        .requestMatchers(HttpMethod.GET, "/api/categories").hasAnyRole("ADMIN", "MANAGER", "OBSERVER", "PATROL_AGENT")
+                        .requestMatchers(HttpMethod.GET, "/api/species-types").hasAnyRole("ADMIN", "OBSERVER")
+                        .requestMatchers(HttpMethod.GET, "/api/species").hasAnyRole("ADMIN", "OBSERVER")
+                        .requestMatchers(HttpMethod.GET, "/api/zone-types").hasAnyRole("ADMIN", "MANAGER")
+                        .requestMatchers(HttpMethod.GET, "/api/zone-needs").hasAnyRole("ADMIN", "MANAGER", "OBSERVER", "PATROL_AGENT")
+                        .requestMatchers(HttpMethod.GET, "/api/severities").hasAnyRole("ADMIN", "OBSERVER")
+                        .requestMatchers(HttpMethod.GET, "/api/incident-types").hasAnyRole("ADMIN", "OBSERVER")
+                        .requestMatchers(HttpMethod.GET, "/api/observation-types").hasAnyRole("ADMIN", "MANAGER")
+                        .requestMatchers(HttpMethod.GET, "/api/patrol-groups").hasAnyRole("ADMIN", "MANAGER", "OBSERVER", "PATROL_AGENT")
+                        .requestMatchers(HttpMethod.GET, "/api/sites").hasAnyRole("ADMIN", "OBSERVER")
+                        .requestMatchers(HttpMethod.GET, "/api/zones").hasAnyRole("ADMIN", "OBSERVER")
                         .anyRequest().authenticated()
                 )
 

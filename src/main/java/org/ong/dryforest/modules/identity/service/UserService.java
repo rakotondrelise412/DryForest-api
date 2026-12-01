@@ -28,6 +28,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -51,6 +53,10 @@ public class UserService implements UserDetailsService {
                 );
     }
 
+    // =========================
+    // CREATE
+    // =========================
+
     @Transactional
     public UserDto create(UserDto dto) {
 
@@ -60,11 +66,20 @@ public class UserService implements UserDetailsService {
             );
         }
 
-        if (personRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException(
-                    "Une personne avec l'adresse email '"
-                            + dto.getEmail()
-                            + "' existe déjà."
+        String cin = dto.getCin().trim();
+        String email = dto.getEmail().trim();
+
+        if (personRepository.existsByCin(cin)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une personne avec ce CIN existe déjà : " + cin
+            );
+        }
+
+        if (personRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une personne avec cet email existe déjà : " + email
             );
         }
 
@@ -76,24 +91,20 @@ public class UserService implements UserDetailsService {
             );
         }
 
+        // 1. Create Person
         Person person = new Person();
 
-        person.setFirstName(dto.getFirstName());
-        person.setLastName(normalizeLastName(dto.getLastName()));
-        person.setGender(dto.getGender());
-        person.setPhoneNumber(dto.getPhoneNumber());
-        person.setEmail(dto.getEmail());
-        person.setAddress(dto.getAddress());
+        updatePersonDetails(person, dto);
 
         assignSite(person, dto.getRole(), dto.getSiteId());
 
         person = personRepository.save(person);
 
+        // 2. Create User
         User user = new User();
 
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(password));
-        user.setSalary(dto.getSalary());
         user.setPerson(person);
         user.setRole(dto.getRole());
 
@@ -101,6 +112,10 @@ public class UserService implements UserDetailsService {
 
         return userMapper.toDto(user);
     }
+
+    // =========================
+    // READ ALL
+    // =========================
 
     @Transactional(readOnly = true)
     public SearchResult<UserDto> findAll(int page, int size) {
@@ -119,6 +134,10 @@ public class UserService implements UserDetailsService {
         return toSearchResult(result, page, size);
     }
 
+    // =========================
+    // READ BY ID
+    // =========================
+
     @Transactional(readOnly = true)
     public UserDto findById(Long id) {
 
@@ -126,6 +145,10 @@ public class UserService implements UserDetailsService {
 
         return userMapper.toDto(user);
     }
+
+    // =========================
+    // UPDATE
+    // =========================
 
     @Transactional
     public UserDto update(Long id, UserDto dto) {
@@ -140,39 +163,60 @@ public class UserService implements UserDetailsService {
             );
         }
 
+        // Update User
         user.setUsername(dto.getUsername());
-        user.setSalary(dto.getSalary());
         user.setRole(dto.getRole());
 
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
         }
 
+        // Update Person
         Person person = user.getPerson();
 
-        if (!person.getEmail().equalsIgnoreCase(dto.getEmail())
-                && personRepository.existsByEmail(dto.getEmail())) {
+        String cin = dto.getCin().trim();
+        String email = dto.getEmail().trim();
 
-            throw new IllegalArgumentException(
-                    "Une personne avec l'adresse email '"
-                            + dto.getEmail()
-                            + "' existe déjà."
+        Long personId = person.getId();
+
+        if (personId == null) {
+            throw new IllegalStateException(
+                    "L'identifiant de la personne est obligatoire pour effectuer cette modification."
             );
         }
 
-        person.setFirstName(dto.getFirstName());
-        person.setLastName(normalizeLastName(dto.getLastName()));
-        person.setGender(dto.getGender());
-        person.setPhoneNumber(dto.getPhoneNumber());
-        person.setEmail(dto.getEmail());
-        person.setAddress(dto.getAddress());
+        if (!person.getCin().equalsIgnoreCase(cin)
+                && personRepository.existsByCinAndIdNot(cin, personId)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une autre personne utilise déjà ce CIN : " + cin
+            );
+        }
+
+        if (!person.getEmail().equalsIgnoreCase(email)
+                && personRepository.existsByEmail(email)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une autre personne utilise déjà cet email : " + email
+            );
+        }
+
+        updatePersonDetails(person, dto);
 
         assignSite(person, dto.getRole(), dto.getSiteId());
 
         personRepository.save(person);
 
-        return userMapper.toDto(userRepository.save(user));
+        user = userRepository.save(user);
+
+        return userMapper.toDto(user);
     }
+
+    // =========================
+    // DELETE
+    // =========================
 
     @Transactional
     public void delete(Long id) {
@@ -184,6 +228,26 @@ public class UserService implements UserDetailsService {
         userRepository.save(user);
     }
 
+    // =========================
+    // PERSON DETAILS
+    // =========================
+
+    private void updatePersonDetails(Person person, UserDto dto) {
+
+        person.setFirstName(dto.getFirstName());
+        person.setLastName(normalizeLastName(dto.getLastName()));
+        person.setEmail(dto.getEmail());
+        person.setCin(dto.getCin());
+        person.setPhoneNumber(dto.getPhoneNumber());
+        person.setAddress(dto.getAddress());
+        person.setGender(dto.getGender());
+        person.setSalary(dto.getSalary());
+    }
+
+    // =========================
+    // GET ACTIVE USER
+    // =========================
+
     private User getActiveUser(Long id) {
 
         return userRepository.findByIdAndIsDeletedFalse(id)
@@ -193,6 +257,10 @@ public class UserService implements UserDetailsService {
                         )
                 );
     }
+
+    // =========================
+    // ASSIGN SITE
+    // =========================
 
     private void assignSite(
             Person person,
@@ -222,6 +290,10 @@ public class UserService implements UserDetailsService {
         person.setSite(site);
     }
 
+    // =========================
+    // NORMALIZE LAST NAME
+    // =========================
+
     @Nullable
     private String normalizeLastName(@Nullable String lastName) {
 
@@ -231,6 +303,10 @@ public class UserService implements UserDetailsService {
 
         return lastName.trim();
     }
+
+    // =========================
+    // SEARCH
+    // =========================
 
     @Transactional(readOnly = true)
     public SearchResult<UserDto> search(UserSearchQuery request) {
@@ -268,6 +344,10 @@ public class UserService implements UserDetailsService {
         return toSearchResult(result, page, size);
     }
 
+    // =========================
+    // VALIDATE PAGINATION
+    // =========================
+
     private void validatePagination(
             int page,
             int size,
@@ -282,6 +362,10 @@ public class UserService implements UserDetailsService {
             );
         }
     }
+
+    // =========================
+    // SEARCH RESULT
+    // =========================
 
     private SearchResult<UserDto> toSearchResult(
             Page<User> result,

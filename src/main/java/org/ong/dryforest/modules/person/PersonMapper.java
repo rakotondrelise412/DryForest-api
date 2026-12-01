@@ -1,4 +1,3 @@
-
 package org.ong.dryforest.modules.person;
 
 import org.jspecify.annotations.Nullable;
@@ -10,19 +9,22 @@ public class PersonMapper {
 
     public PersonDTO toDTO(Person person) {
 
-        Long siteId = person.getSite() != null
-                ? person.getSite().getId()
-                : null;
+        PersonDTO dto = new PersonDTO();
 
-        PersonDTO dto = new PersonDTO(
-                person.getId(),
-                person.getLastName(),
-                person.getFirstName(),
-                person.getEmail(),
-                person.getPhoneNumber(),
-                person.getAddress(),
-                person.getGender(),
-                siteId
+        dto.setId(person.getId());
+        dto.setCin(person.getCin());
+        dto.setLastName(person.getLastName());
+        dto.setFirstName(person.getFirstName());
+        dto.setEmail(person.getEmail());
+        dto.setPhoneNumber(person.getPhoneNumber());
+        dto.setAddress(person.getAddress());
+        dto.setSalary(person.getSalary());
+        dto.setGender(person.getGender());
+
+        dto.setSiteId(
+                person.getSite() != null
+                        ? person.getSite().getId()
+                        : null
         );
 
         dto.setCreatedAt(person.getCreatedAt());
@@ -38,12 +40,14 @@ public class PersonMapper {
 
         Person person = new Person();
 
+        person.setCin(dto.getCin().trim());
         person.setLastName(normalizeOptionalValue(dto.getLastName()));
         person.setFirstName(dto.getFirstName());
         person.setEmail(dto.getEmail());
         person.setPhoneNumber(normalizeOptionalValue(dto.getPhoneNumber()));
         person.setAddress(normalizeOptionalValue(dto.getAddress()));
         person.setGender(dto.getGender());
+        person.setSalary(dto.getSalary());
         person.setSite(site);
 
         return person;
@@ -55,12 +59,14 @@ public class PersonMapper {
             @Nullable Site site
     ) {
 
+        person.setCin(dto.getCin().trim());
         person.setLastName(normalizeOptionalValue(dto.getLastName()));
         person.setFirstName(dto.getFirstName());
         person.setEmail(dto.getEmail());
         person.setPhoneNumber(normalizeOptionalValue(dto.getPhoneNumber()));
         person.setAddress(normalizeOptionalValue(dto.getAddress()));
         person.setGender(dto.getGender());
+        person.setSalary(dto.getSalary());
         person.setSite(site);
     }
 

@@ -1,15 +1,9 @@
 package org.ong.dryforest.modules.species.speciesZoneNeed;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.ong.dryforest.modules.species.Species;
 import org.ong.dryforest.modules.zone.zoneNeed.ZoneNeed;
 import org.ong.dryforest.shared.base.AbstractEntity;
@@ -17,16 +11,16 @@ import org.ong.dryforest.shared.base.AbstractEntity;
 import java.util.UUID;
 
 @Entity
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@EqualsAndHashCode(callSuper = true)
 @Table(name = "species_zone_need")
+@NoArgsConstructor
+@Getter
+@Setter
 public class SpeciesZoneNeed extends AbstractEntity {
 
+    @Column(nullable = false)
     private Boolean isSynced = false;
 
-    @Column(columnDefinition = "uuid")
+    @Column(columnDefinition = "uuid", unique = true)
     private UUID uuid;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

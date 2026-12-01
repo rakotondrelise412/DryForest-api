@@ -4,6 +4,8 @@ package org.ong.dryforest.modules.person;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,11 +35,19 @@ public class PersonDTO extends AbstractTimestamps {
     @Email
     private String email;
 
+    @NotBlank
+    @Size(max = 12)
+    private String cin;
+
     @Nullable
     private String phoneNumber;
 
     @Nullable
     private String address;
+
+    @NotNull
+    @PositiveOrZero
+    private Long salary;
 
     @NotNull
     private Gender gender;

@@ -9,7 +9,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,7 +20,6 @@ public class SiteController {
 
 
     @GetMapping
-    @PreAuthorize("hasAuthority('SITE_READ')")
     public Page<SiteDTO> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -37,7 +35,6 @@ public class SiteController {
 
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('SITE_READ')")
     public SiteDTO getById(
             @PathVariable Long id
     ) {
@@ -47,7 +44,6 @@ public class SiteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('SITE_CREATE')")
     public SiteDTO create(
             @RequestBody SiteDTO siteDTO
     ) {
@@ -56,7 +52,6 @@ public class SiteController {
 
 
     @PostMapping("/search")
-    @PreAuthorize("hasAuthority('SITE_READ')")
     public SearchResult<SiteDTO> search(
             @RequestBody SiteSearchQuery request
     ) {
@@ -65,7 +60,6 @@ public class SiteController {
 
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('SITE_UPDATE')")
     public SiteDTO update(
             @PathVariable Long id,
             @RequestBody SiteDTO siteDTO
@@ -76,7 +70,6 @@ public class SiteController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAuthority('SITE_DELETE')")
     public void delete(
             @PathVariable Long id
     ) {

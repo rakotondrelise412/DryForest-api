@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.species.speciesZoneNeed;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,9 +20,14 @@ public interface SpeciesZoneNeedRepository
 
     List<SpeciesZoneNeed> findAllByZoneNeed_Id(Long zoneNeedId);
 
-    List<SpeciesZoneNeed> findAllBySpecies_IdAndZoneNeed_Id(
+    boolean existsBySpecies_IdAndZoneNeed_Id(
             Long speciesId,
             Long zoneNeedId
     );
-}
 
+    boolean existsBySpecies_IdAndZoneNeed_IdAndIdNot(
+            Long speciesId,
+            Long zoneNeedId,
+            Long id
+    );
+}

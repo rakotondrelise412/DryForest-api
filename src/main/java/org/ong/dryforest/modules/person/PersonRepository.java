@@ -17,6 +17,10 @@ public interface PersonRepository
 
     boolean existsByEmail(String email);
 
+    boolean existsByCin(String cin);
+
+    boolean existsByCinAndIdNot(String cin, Long id);
+
     @EntityGraph(attributePaths = {"site"})
     Page<Person> findAllByIsDeletedFalse(Pageable pageable);
 }

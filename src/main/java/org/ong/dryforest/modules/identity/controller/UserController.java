@@ -8,13 +8,11 @@ import org.ong.dryforest.modules.identity.dto.UserDto;
 import org.ong.dryforest.modules.identity.service.UserService;
 import org.ong.dryforest.shared.search.SearchResult;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
-@PreAuthorize("hasAuthority('ADMIN')")
 public class UserController {
 
     private final UserService userService;

@@ -1,11 +1,11 @@
-package org.ong.dryforest.modules.zone.dto;
 
-import lombok.*;
-import org.ong.dryforest.enums.Locale;
-import org.ong.dryforest.shared.base.AbstractTimestamps;
+package org.ong.dryforest.modules.zone.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.*;
+import org.ong.dryforest.enums.Locale;
+import org.ong.dryforest.shared.base.AbstractTimestamps;
 
 @Getter
 @Setter

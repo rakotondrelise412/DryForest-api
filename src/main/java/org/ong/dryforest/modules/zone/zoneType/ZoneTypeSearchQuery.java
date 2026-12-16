@@ -16,11 +16,6 @@ public class ZoneTypeSearchQuery extends AbstractSearchQuery {
     @Searchable
     private Long id;
 
-    @Searchable(
-            field = "name",
-            type = Searchable.Type.CONTAINS,
-            isEltOr = true
-    )
     private String name;
 
     @Searchable(

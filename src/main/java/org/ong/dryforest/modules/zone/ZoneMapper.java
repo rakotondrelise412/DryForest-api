@@ -1,8 +1,11 @@
+
 package org.ong.dryforest.modules.zone;
 
-import jakarta.annotation.Nullable;
-import org.locationtech.jts.geom.*;
-import org.ong.dryforest.modules.zone.dto.*;
+import lombok.RequiredArgsConstructor;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Polygon;
+import org.ong.dryforest.modules.zone.dto.PolygonDTO;
+import org.ong.dryforest.modules.zone.dto.ZoneDTO;
 import org.ong.dryforest.modules.zone.dto.ZoneTranslationDTO;
 import org.ong.dryforest.shared.utils.ServiceUtils;
 import org.springframework.stereotype.Component;
@@ -10,12 +13,13 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Component
+@RequiredArgsConstructor
 public class ZoneMapper {
 
-    private final GeometryFactory geometryFactory =
-            new GeometryFactory();
+    private final ZoneGeometryValidator geometryValidator;
 
     public ZoneDTO toDTO(Zone entity) {
 
@@ -29,37 +33,24 @@ public class ZoneMapper {
         ZoneDTO dto = new ZoneDTO();
 
         dto.setId(id);
-
-        dto.setUuid(
-                Objects.requireNonNull(
-                        entity.getUuid(),
-                        "Zone UUID must not be null"
-                )
+        UUID uuid = Objects.requireNonNull(
+                entity.getUuid(),
+                "Zone UUID must not be null"
         );
 
+        dto.setUuid(uuid);
         dto.setArea(entity.getArea());
-        dto.setIsSynced(entity.getIsSynced());
-
-        var typeZone = Objects.requireNonNull(
-                entity.getTypeZone(),
-                "Zone type must not be null"
-        );
 
         dto.setTypeZoneId(
                 ServiceUtils.requireId(
-                        typeZone.getId(),
+                        entity.getTypeZone().getId(),
                         "TypeZone ID must not be null"
                 )
         );
 
-        var site = Objects.requireNonNull(
-                entity.getSite(),
-                "Zone site must not be null"
-        );
-
         dto.setSiteId(
                 ServiceUtils.requireId(
-                        site.getId(),
+                        entity.getSite().getId(),
                         "Site ID must not be null"
                 )
         );
@@ -85,17 +76,14 @@ public class ZoneMapper {
 
         Zone zone = new Zone();
 
-        zone.setUuid(dto.getUuid());
         zone.setArea(dto.getArea());
-        zone.setIsSynced(dto.getIsSynced());
 
         zone.setGeom(
-                polygonToEntity(dto.getGeom())
+                geometryValidator.validateAndConvert(dto.getGeom())
         );
 
         return zone;
     }
-
 
     public ZoneTranslationDTO translationToDTO(
             ZoneTranslation translation
@@ -123,8 +111,7 @@ public class ZoneMapper {
             ZoneTranslationDTO dto
     ) {
 
-        ZoneTranslation translation =
-                new ZoneTranslation();
+        ZoneTranslation translation = new ZoneTranslation();
 
         translation.setZone(zone);
         translation.setLocale(dto.getLocale());
@@ -135,11 +122,36 @@ public class ZoneMapper {
 
     public PolygonDTO polygonToDTO(Polygon polygon) {
 
-        List<List<Double>> points =
-                new ArrayList<>();
+        List<List<List<Double>>> rings = new ArrayList<>();
 
-        for (Coordinate coordinate :
-                polygon.getCoordinates()) {
+        rings.add(
+                coordinatesToList(
+                        polygon.getExteriorRing().getCoordinates()
+                )
+        );
+
+        for (int i = 0; i < polygon.getNumInteriorRing(); i++) {
+
+            rings.add(
+                    coordinatesToList(
+                            polygon.getInteriorRingN(i).getCoordinates()
+                    )
+            );
+        }
+
+        return new PolygonDTO(
+                "Polygon",
+                rings
+        );
+    }
+
+    private List<List<Double>> coordinatesToList(
+            Coordinate[] coordinates
+    ) {
+
+        List<List<Double>> points = new ArrayList<>();
+
+        for (Coordinate coordinate : coordinates) {
 
             points.add(
                     List.of(
@@ -149,56 +161,10 @@ public class ZoneMapper {
             );
         }
 
-        List<List<List<Double>>> coordinates =
-                new ArrayList<>();
-
-        coordinates.add(points);
-
-        return new PolygonDTO(
-                "Polygon",
-                coordinates
-        );
+        return points;
     }
 
-    @Nullable
-    public Polygon polygonToEntity(
-            @Nullable PolygonDTO dto
-    ) {
-
-        if (dto == null ||
-                dto.getCoordinates().isEmpty()) {
-
-            return null;
-        }
-
-        List<List<Double>> points =
-                dto.getCoordinates().get(0);
-
-        Coordinate[] coordinates =
-                new Coordinate[points.size()];
-
-        for (int i = 0;
-             i < points.size();
-             i++) {
-
-            List<Double> point = points.get(i);
-
-            coordinates[i] = new Coordinate(
-                    point.get(0),
-                    point.get(1)
-            );
-        }
-
-        LinearRing ring =
-                geometryFactory.createLinearRing(
-                        coordinates
-                );
-
-        Polygon polygon =
-                geometryFactory.createPolygon(ring);
-
-        polygon.setSRID(4326);
-
-        return polygon;
+    public Polygon toPolygon(PolygonDTO dto) {
+        return geometryValidator.validateAndConvert(dto);
     }
 }

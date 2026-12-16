@@ -15,10 +15,10 @@ import java.util.List;
 
 @Entity
 @Table(name = "sites")
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Site extends AbstractEntity {
 
     @OneToMany(
@@ -28,7 +28,7 @@ public class Site extends AbstractEntity {
     )
     private List<SiteTranslation> translations = new ArrayList<>();
 
-    @Column(columnDefinition = "GEOMETRY(Point, 4326)")
+    @Column(nullable = false, columnDefinition = "GEOMETRY(Point, 4326)")
     private Point location;
 
     @OneToMany(mappedBy = "site", cascade = CascadeType.ALL)

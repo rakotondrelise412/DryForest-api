@@ -20,7 +20,7 @@ public class SiteMapper {
 
         var id = ServiceUtils.requireId(
                 site.getId(),
-                "Site ID must not be null"
+                "L'identifiant du site ne doit pas être nul."
         );
 
         var translations = site.getTranslations()
@@ -48,8 +48,6 @@ public class SiteMapper {
 
     public Site toEntity(SiteDTO dto) {
 
-        Site site = new Site();
-
         PointDTO location = dto.getLocation();
 
         Point point = geometryFactory.createPoint(
@@ -61,6 +59,7 @@ public class SiteMapper {
 
         point.setSRID(4326);
 
+        Site site = new Site();
         site.setLocation(point);
 
         return site;
@@ -86,7 +85,7 @@ public class SiteMapper {
 
         var id = ServiceUtils.requireId(
                 translation.getId(),
-                "SiteTranslation ID must not be null"
+                "L'identifiant SiteTranslation ne doit pas être nul"
         );
 
         var dto = new SiteTranslationDTO(

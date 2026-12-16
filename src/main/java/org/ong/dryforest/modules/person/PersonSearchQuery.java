@@ -25,6 +25,9 @@ public class PersonSearchQuery extends AbstractSearchQuery {
     @Searchable(type = Searchable.Type.CONTAINS)
     private String phoneNumber;
 
+    @Searchable(type = Searchable.Type.CONTAINS)
+    private String cin;
+
     @Searchable
     private Gender gender;
 

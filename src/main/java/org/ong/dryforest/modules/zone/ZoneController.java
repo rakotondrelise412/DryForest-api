@@ -1,9 +1,9 @@
 
 package org.ong.dryforest.modules.zone;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.zone.dto.ZoneDTO;
-import org.ong.dryforest.shared.search.SearchResult;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -49,14 +49,14 @@ public class ZoneController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ZoneDTO create(
-            @RequestBody ZoneDTO dto
+            @Valid @RequestBody ZoneDTO dto
     ) {
 
         return zoneService.create(dto);
     }
 
     @PostMapping("/search")
-    public SearchResult<ZoneDTO> search(
+    public org.ong.dryforest.shared.search.SearchResult<ZoneDTO> search(
             @RequestBody ZoneSearchQuery request
     ) {
 
@@ -66,7 +66,7 @@ public class ZoneController {
     @PutMapping("/{uuid}")
     public ZoneDTO update(
             @PathVariable UUID uuid,
-            @RequestBody ZoneDTO dto
+            @Valid @RequestBody ZoneDTO dto
     ) {
 
         return zoneService.update(uuid, dto);

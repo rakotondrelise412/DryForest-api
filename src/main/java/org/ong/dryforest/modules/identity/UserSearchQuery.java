@@ -1,4 +1,3 @@
-
 package org.ong.dryforest.modules.identity;
 
 import lombok.Getter;
@@ -31,6 +30,10 @@ public class UserSearchQuery extends AbstractSearchQuery {
     @Searchable(field = "person.lastName",
             type = Searchable.Type.CONTAINS)
     private String lastName;
+
+    @Searchable(field = "person.cin",
+            type = Searchable.Type.CONTAINS)
+    private String cin;
 
     @Searchable(field = "person.email",
             type = Searchable.Type.CONTAINS)

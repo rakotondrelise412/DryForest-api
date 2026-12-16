@@ -17,7 +17,5 @@ public class ZoneTypeDTO extends AbstractTimestamps {
 
     private Long id;
 
-    private String name;
-
     private List<ZoneTypeTranslationDTO> translations = new ArrayList<>();
 }

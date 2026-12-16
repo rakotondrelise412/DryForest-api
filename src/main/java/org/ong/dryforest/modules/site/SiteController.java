@@ -1,6 +1,7 @@
 
 package org.ong.dryforest.modules.site;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.site.dto.SiteDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -45,7 +46,7 @@ public class SiteController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SiteDTO create(
-            @RequestBody SiteDTO siteDTO
+            @Valid @RequestBody SiteDTO siteDTO
     ) {
         return siteService.create(siteDTO);
     }
@@ -62,7 +63,7 @@ public class SiteController {
     @PutMapping("/{id}")
     public SiteDTO update(
             @PathVariable Long id,
-            @RequestBody SiteDTO siteDTO
+            @Valid @RequestBody SiteDTO siteDTO
     ) {
         return siteService.update(id, siteDTO);
     }

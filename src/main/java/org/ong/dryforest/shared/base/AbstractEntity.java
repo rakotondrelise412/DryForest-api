@@ -1,4 +1,3 @@
-
 package org.ong.dryforest.shared.base;
 
 import jakarta.persistence.Column;
@@ -14,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.ong.dryforest.shared.sort.SortableField;
 
 import java.io.Serializable;
 import java.time.Instant;
@@ -31,6 +31,10 @@ public abstract class AbstractEntity implements Serializable {
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
+    @SortableField(
+            field = "createdAt",
+            initialize = true
+    )
     protected Instant createdAt;
 
     @LastModifiedDate

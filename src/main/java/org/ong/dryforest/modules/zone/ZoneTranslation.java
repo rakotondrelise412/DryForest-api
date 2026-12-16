@@ -1,10 +1,8 @@
+
 package org.ong.dryforest.modules.zone;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.ong.dryforest.shared.base.AbstractTranslation;
 
 @Entity
@@ -16,10 +14,10 @@ import org.ong.dryforest.shared.base.AbstractTranslation;
                 )
         }
 )
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class ZoneTranslation extends AbstractTranslation {
 
     @Column(nullable = false)

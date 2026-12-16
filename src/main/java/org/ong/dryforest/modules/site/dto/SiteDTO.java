@@ -1,5 +1,7 @@
 package org.ong.dryforest.modules.site.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,5 +20,7 @@ public class SiteDTO extends AbstractTimestamps {
 
     private List<SiteTranslationDTO> translations;
 
+    @NotNull(message = "La localisation du site est obligatoire")
+    @Valid
     private PointDTO location;
 }

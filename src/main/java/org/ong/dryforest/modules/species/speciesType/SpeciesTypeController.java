@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.species.speciesType;
 
 import lombok.RequiredArgsConstructor;
@@ -22,8 +23,12 @@ public class SpeciesTypeController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        Pageable pageable = PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
         return speciesTypeService.getAll(pageable);
     }
 
@@ -61,4 +66,3 @@ public class SpeciesTypeController {
         speciesTypeService.delete(id);
     }
 }
-

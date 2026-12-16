@@ -1,11 +1,12 @@
+
 package org.ong.dryforest.modules.zone;
 
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.site.Site;
 import org.ong.dryforest.modules.site.SiteRepository;
+import org.ong.dryforest.modules.zone.dto.ZoneDTO;
 import org.ong.dryforest.modules.zone.dto.ZoneTranslationDTO;
 import org.ong.dryforest.modules.zone.zoneType.ZoneType;
-import org.ong.dryforest.modules.zone.dto.ZoneDTO;
 import org.ong.dryforest.modules.zone.zoneType.ZoneTypeRepository;
 import org.ong.dryforest.shared.exceptions.ErrorCode;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -55,29 +56,25 @@ public class ZoneService {
 
         Zone zone = zoneMapper.toEntity(dto);
 
-        if (zone.getUuid() == null) {
-            zone.setUuid(UUID.randomUUID());
-        }
+        zone.setUuid(UUID.randomUUID());
 
-        ZoneType typeZone =
-                ServiceUtils.getOrThrow(
-                        () -> zoneTypeRepository.findById(
-                                dto.getTypeZoneId()
-                        ),
-                        ErrorCode.ZONE_TYPE_NOT_FOUND,
-                        "Type de zone introuvable"
-                );
+        ZoneType typeZone = ServiceUtils.getOrThrow(
+                () -> zoneTypeRepository.findById(
+                        dto.getTypeZoneId()
+                ),
+                ErrorCode.ZONE_TYPE_NOT_FOUND,
+                "Type de zone introuvable"
+        );
 
         zone.setTypeZone(typeZone);
 
-        Site site =
-                ServiceUtils.getOrThrow(
-                        () -> siteRepository.findById(
-                                dto.getSiteId()
-                        ),
-                        ErrorCode.SITE_NOT_FOUND,
-                        "Site introuvable"
-                );
+        Site site = ServiceUtils.getOrThrow(
+                () -> siteRepository.findById(
+                        dto.getSiteId()
+                ),
+                ErrorCode.SITE_NOT_FOUND,
+                "Site introuvable"
+        );
 
         zone.setSite(site);
 
@@ -86,11 +83,14 @@ public class ZoneService {
                 dto.getTranslations()
         );
 
-        Zone savedZone =
-                zoneRepository.save(zone);
+        zone.setDeleted(false);
+        zone.setSynced(false);
+
+        Zone savedZone = zoneRepository.save(zone);
 
         return zoneMapper.toDTO(savedZone);
     }
+
 
     public ZoneDTO update(
             UUID uuid,
@@ -104,42 +104,35 @@ public class ZoneService {
                 "Zone ID must not be null"
         );
 
-        translationValidator
-                .validateUniqueTranslationsForUpdate(
-                        zone,
-                        dto.getTranslations(),
-                        zoneId
-                );
+        translationValidator.validateUniqueTranslationsForUpdate(
+                zone,
+                dto.getTranslations(),
+                zoneId
+        );
 
         zone.setArea(dto.getArea());
 
-        zone.setIsSynced(dto.getIsSynced());
-
         zone.setGeom(
-                zoneMapper.polygonToEntity(
-                        dto.getGeom()
-                )
+                zoneMapper.toPolygon(dto.getGeom())
         );
 
-        ZoneType typeZone =
-                ServiceUtils.getOrThrow(
-                        () -> zoneTypeRepository.findById(
-                                dto.getTypeZoneId()
-                        ),
-                        ErrorCode.ZONE_TYPE_NOT_FOUND,
-                        "Type de zone introuvable"
-                );
+        ZoneType typeZone = ServiceUtils.getOrThrow(
+                () -> zoneTypeRepository.findById(
+                        dto.getTypeZoneId()
+                ),
+                ErrorCode.ZONE_TYPE_NOT_FOUND,
+                "Type de zone introuvable"
+        );
 
         zone.setTypeZone(typeZone);
 
-        Site site =
-                ServiceUtils.getOrThrow(
-                        () -> siteRepository.findById(
-                                dto.getSiteId()
-                        ),
-                        ErrorCode.SITE_NOT_FOUND,
-                        "Site introuvable"
-                );
+        Site site = ServiceUtils.getOrThrow(
+                () -> siteRepository.findById(
+                        dto.getSiteId()
+                ),
+                ErrorCode.SITE_NOT_FOUND,
+                "Site introuvable"
+        );
 
         zone.setSite(site);
 
@@ -148,10 +141,15 @@ public class ZoneService {
                 dto.getTranslations()
         );
 
+        translationValidator.validateMergedTranslations(zone);
+
+        zone.setSynced(false);
+
         zoneRepository.flush();
 
         return zoneMapper.toDTO(zone);
     }
+
 
     public void delete(UUID uuid) {
 
@@ -189,7 +187,6 @@ public class ZoneService {
 
         for (ZoneTranslationDTO dto : translationDTOs) {
 
-            // Rechercher une traduction existante pour cette langue
             ZoneTranslation existing = zone.getTranslations()
                     .stream()
                     .filter(translation ->

@@ -1,9 +1,13 @@
+
 package org.ong.dryforest.modules.identity;
 
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.identity.dto.UserDto;
 import org.ong.dryforest.modules.person.Person;
+import org.ong.dryforest.modules.site.Site;
 import org.springframework.stereotype.Component;
+
+import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
@@ -17,27 +21,26 @@ public class UserMapper {
 
         dto.setId(user.getId());
         dto.setUsername(user.getUsername());
-
         dto.setPassword(null);
-
-        dto.setSalary(user.getSalary());
+        dto.setRole(user.getRole());
 
         dto.setFirstName(person.getFirstName());
         dto.setLastName(person.getLastName());
-        dto.setGender(person.getGender());
-        String phoneNumber = person.getPhoneNumber();
-
-        if (phoneNumber == null || phoneNumber.isBlank()) {
-            throw new IllegalStateException(
-                    "Le numéro de téléphone de la personne est absent."
-            );
-        }
-
-        dto.setPhoneNumber(phoneNumber);
-
         dto.setEmail(person.getEmail());
+        dto.setCin(person.getCin());
+        dto.setGender(person.getGender());
+        dto.setPhoneNumber(
+                Objects.requireNonNull(
+                        person.getPhoneNumber(),
+                        "Un utilisateur doit obligatoirement avoir un numéro de téléphone."
+                )
+        );
         dto.setAddress(person.getAddress());
+        dto.setSalary(person.getSalary());
 
+        Site site = person.getSite();
+
+        dto.setSiteId(site != null ? site.getId() : null);
         dto.setCreatedAt(user.getCreatedAt());
         dto.setUpdatedAt(user.getUpdatedAt());
 

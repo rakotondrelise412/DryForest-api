@@ -5,36 +5,30 @@ import org.ong.dryforest.modules.zone.zoneType.dto.ZoneTypeTranslationDTO;
 import org.ong.dryforest.shared.utils.ServiceUtils;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class ZoneTypeMapper {
 
     public ZoneTypeDTO toDTO(ZoneType zoneType) {
+
         var id = ServiceUtils.requireId(
                 zoneType.getId(),
                 "ZoneType ID must not be null"
         );
 
-        var translations = zoneType.getTranslations()
-                .stream()
-                .map(this::translationToDTO)
-                .toList();
+        List<ZoneTypeTranslationDTO> translations =
+                zoneType.getTranslations()
+                        .stream()
+                        .map(this::translationToDTO)
+                        .toList();
 
-        var dto = new ZoneTypeDTO(
-                id,
-                zoneType.getName(),
-                translations
-        );
+        var dto = new ZoneTypeDTO(id, translations);
 
         dto.setCreatedAt(zoneType.getCreatedAt());
         dto.setUpdatedAt(zoneType.getUpdatedAt());
 
         return dto;
-    }
-
-    public ZoneType toEntity(ZoneTypeDTO dto) {
-        var zoneType = new ZoneType();
-        zoneType.setName(dto.getName());
-        return zoneType;
     }
 
     public ZoneTypeTranslation toTranslation(

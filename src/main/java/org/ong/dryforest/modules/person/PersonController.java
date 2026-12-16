@@ -1,10 +1,11 @@
+
 package org.ong.dryforest.modules.person;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.ong.dryforest.shared.search.SearchResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/persons")
@@ -13,11 +14,15 @@ public class PersonController {
 
     private final PersonService personService;
 
-    @GetMapping
-    public List<PersonDTO> findAll() {
 
-        return personService.findAll();
+    @GetMapping
+    public SearchResult<PersonDTO> findAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return personService.findAll(page, size);
     }
+
 
     @GetMapping("/{id}")
     public PersonDTO findById(
@@ -26,21 +31,32 @@ public class PersonController {
         return personService.findById(id);
     }
 
+
+    @PostMapping("/search")
+    public SearchResult<PersonDTO> search(
+            @RequestBody PersonSearchQuery request
+    ) {
+        return personService.search(request);
+    }
+
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PersonDTO create(
-            @RequestBody PersonDTO dto
+            @Valid @RequestBody PersonDTO dto
     ) {
         return personService.create(dto);
     }
 
+
     @PutMapping("/{id}")
     public PersonDTO update(
             @PathVariable Long id,
-            @RequestBody PersonDTO dto
+            @Valid @RequestBody PersonDTO dto
     ) {
         return personService.update(id, dto);
     }
+
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

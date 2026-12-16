@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.jspecify.annotations.Nullable;
 import org.ong.dryforest.modules.plot.SubPlot;
 import org.ong.dryforest.modules.reforestation.Reforestation;
 import org.ong.dryforest.modules.species.Species;
@@ -26,24 +25,40 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Plantation extends AbstractEntity {
-    private @Nullable String plantNumber;
-    private @Nullable LocalDate date;
+
+    @Column(name = "plant_number", unique = true)
+    private String plantNumber;
+
+    @Column(name = "date")
+    private LocalDate date;
+
+    @Column(name = "diameter")
     private Double diameter = 0.0d;
+
+    @Column(name = "height")
     private Double height = 0.0d;
+
+    @Column(name = "carbon_sequestered")
     private Double carbonSequestered = 0.0d;
-    private @Nullable String image;
+
+    @Column(name = "image")
+    private String image;
+
+    @Column(name = "status")
     private Boolean status = false;
-    private Boolean isSynced = false;
 
-    @Column(columnDefinition = "uuid")
-    private @Nullable UUID uuid;
+    @Column(name = "uuid", columnDefinition = "uuid", unique = true)
+    private UUID uuid;
 
-    @ManyToOne
-    private @Nullable Reforestation reforestation;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reforestation_id")
+    private Reforestation reforestation;
 
-    @ManyToOne
-    private @Nullable Species species;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "species_id")
+    private Species species;
 
-    @ManyToOne
-    private @Nullable SubPlot subPlot;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sub_plot_id")
+    private SubPlot subPlot;
 }

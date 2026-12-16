@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +27,8 @@ public class ZoneTypeService {
 
     @Transactional(readOnly = true)
     public Page<ZoneTypeDTO> getAll(Pageable pageable) {
-        return zoneTypeRepository.findAllByIsDeletedFalse(pageable)
+        return zoneTypeRepository
+                .findAllByIsDeletedFalse(pageable)
                 .map(zoneTypeMapper::toDTO);
     }
 
@@ -36,38 +38,52 @@ public class ZoneTypeService {
     }
 
     public ZoneTypeDTO create(ZoneTypeDTO dto) {
+
         List<ZoneTypeTranslationDTO> translations = dto.getTranslations();
 
         translationValidator.validateForCreate(translations);
 
-        ZoneType zoneType = zoneTypeMapper.toEntity(dto);
+        ZoneType zoneType = new ZoneType();
+
         saveTranslations(zoneType, translations);
 
-        return zoneTypeMapper.toDTO(zoneTypeRepository.save(zoneType));
+        return zoneTypeMapper.toDTO(
+                zoneTypeRepository.save(zoneType)
+        );
     }
 
     public ZoneTypeDTO update(Long id, ZoneTypeDTO dto) {
+
         ZoneType zoneType = getZoneTypeOrThrow(id);
+
         List<ZoneTypeTranslationDTO> translations = dto.getTranslations();
 
         translationValidator.validateForUpdate(id, translations);
 
-        zoneType.setName(dto.getName());
         saveTranslations(zoneType, translations);
 
-        return zoneTypeMapper.toDTO(zoneTypeRepository.save(zoneType));
+        return zoneTypeMapper.toDTO(
+                zoneTypeRepository.save(zoneType)
+        );
     }
 
     public void delete(Long id) {
+
         ZoneType zoneType = getZoneTypeOrThrow(id);
+
         zoneType.setDeleted(true);
+
         zoneTypeRepository.save(zoneType);
     }
 
     @Transactional(readOnly = true)
-    public SearchResult<ZoneTypeDTO> search(ZoneTypeSearchQuery request) {
-        if (StringUtils.hasText(request.getName())) {
-            request.setTranslationName(request.getName());
+    public SearchResult<ZoneTypeDTO> search(
+            ZoneTypeSearchQuery request
+    ) {
+        if (StringUtils.hasText(request.getName())
+                && !StringUtils.hasText(request.getTranslationName())) {
+
+            request.setTranslationName(request.getName().trim());
         }
 
         return SearchSpecification
@@ -76,6 +92,7 @@ public class ZoneTypeService {
     }
 
     private ZoneType getZoneTypeOrThrow(Long id) {
+
         return ServiceUtils.getOrThrow(
                 () -> zoneTypeRepository.findByIdAndIsDeletedFalse(id),
                 ErrorCode.ZONE_TYPE_NOT_FOUND,
@@ -87,25 +104,28 @@ public class ZoneTypeService {
             ZoneType zoneType,
             List<ZoneTypeTranslationDTO> translationDTOs
     ) {
+
         for (ZoneTypeTranslationDTO dto : translationDTOs) {
+
             if (!StringUtils.hasText(dto.getName())) {
                 continue;
             }
 
-            var existing = zoneType.getTranslations()
-                    .stream()
-                    .filter(translation ->
-                            translation.getLocale() == dto.getLocale()
-                    )
-                    .findFirst()
-                    .orElse(null);
+            Optional<ZoneTypeTranslation> existing =
+                    zoneType.getTranslations()
+                            .stream()
+                            .filter(translation ->
+                                    translation.getLocale() == dto.getLocale()
+                            )
+                            .findFirst();
 
-            if (existing == null) {
+            if (existing.isPresent()) {
+                existing.get().setName(dto.getName().trim());
+
+            } else {
                 zoneType.getTranslations().add(
                         zoneTypeMapper.toTranslation(zoneType, dto)
                 );
-            } else {
-                existing.setName(dto.getName().trim());
             }
         }
     }

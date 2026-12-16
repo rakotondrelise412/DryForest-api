@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.patrol;
 
 import lombok.RequiredArgsConstructor;
@@ -33,14 +34,18 @@ public class PatrolGroupController {
     }
 
     @GetMapping("/{id}")
-    public PatrolGroupDTO getById(@PathVariable Long id) {
+    public PatrolGroupDTO getById(
+            @PathVariable Long id
+    ) {
 
         return patrolGroupService.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PatrolGroupDTO create(@RequestBody PatrolGroupDTO dto) {
+    public PatrolGroupDTO create(
+            @RequestBody PatrolGroupDTO dto
+    ) {
 
         return patrolGroupService.create(dto);
     }
@@ -64,7 +69,9 @@ public class PatrolGroupController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(
+            @PathVariable Long id
+    ) {
 
         patrolGroupService.delete(id);
     }

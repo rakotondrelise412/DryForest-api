@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.zone;
 
 import lombok.RequiredArgsConstructor;
@@ -16,12 +17,13 @@ public class ZoneTranslationValidator {
     private final ZoneRepository zoneRepository;
 
     public void validateUniqueTranslationsForCreate(
-            List<ZoneTranslationDTO> translationDTOs
+            List<ZoneTranslationDTO> translations
     ) {
 
-        validateTranslations(translationDTOs);
+        validateTranslations(translations);
+        validateFrenchRequired(translations);
 
-        for (ZoneTranslationDTO dto : translationDTOs) {
+        for (ZoneTranslationDTO dto : translations) {
 
             String name = dto.getName().trim();
 
@@ -39,30 +41,26 @@ public class ZoneTranslationValidator {
         }
     }
 
-
     public void validateUniqueTranslationsForUpdate(
             Zone zone,
-            List<ZoneTranslationDTO> translationDTOs,
+            List<ZoneTranslationDTO> translations,
             Long zoneId
     ) {
 
-        validateTranslations(translationDTOs);
+        validateTranslations(translations);
 
-        for (ZoneTranslationDTO dto : translationDTOs) {
+        for (ZoneTranslationDTO dto : translations) {
 
             String name = dto.getName().trim();
 
-            ZoneTranslation existingTranslation =
-                    zone.getTranslations()
-                            .stream()
-                            .filter(t -> t.getLocale() == dto.getLocale())
-                            .findFirst()
-                            .orElse(null);
+            ZoneTranslation existing = zone.getTranslations()
+                    .stream()
+                    .filter(t -> t.getLocale() == dto.getLocale())
+                    .findFirst()
+                    .orElse(null);
 
-            if (existingTranslation != null
-                    && existingTranslation.getName()
-                    .trim()
-                    .equalsIgnoreCase(name)) {
+            if (existing != null
+                    && existing.getName().trim().equalsIgnoreCase(name)) {
 
                 continue;
             }
@@ -82,21 +80,40 @@ public class ZoneTranslationValidator {
         }
     }
 
+    public void validateMergedTranslations(Zone zone) {
 
-    private void validateTranslations(
-            List<ZoneTranslationDTO> translationDTOs
-    ) {
+        boolean hasFrench = zone.getTranslations()
+                .stream()
+                .anyMatch(t -> t.getLocale() == Locale.FR);
 
-        if (translationDTOs.isEmpty()) {
-
+        if (!hasFrench) {
             throw new IllegalArgumentException(
-                    "Au moins une traduction est obligatoire."
+                    "La traduction française (FR) est obligatoire."
             );
         }
+    }
+
+    private void validateFrenchRequired(
+            List<ZoneTranslationDTO> translations
+    ) {
+
+        boolean hasFrench = translations.stream()
+                .anyMatch(t -> t.getLocale() == Locale.FR);
+
+        if (!hasFrench) {
+            throw new IllegalArgumentException(
+                    "La traduction française (FR) est obligatoire."
+            );
+        }
+    }
+
+    private void validateTranslations(
+            List<ZoneTranslationDTO> translations
+    ) {
 
         Set<Locale> locales = new HashSet<>();
 
-        for (ZoneTranslationDTO dto : translationDTOs) {
+        for (ZoneTranslationDTO dto : translations) {
 
             if (!locales.add(dto.getLocale())) {
 

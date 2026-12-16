@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.category;
 
 import lombok.RequiredArgsConstructor;
@@ -20,47 +21,58 @@ public class CategoryController {
     @GetMapping
     public Page<CategoryDTO> getAll(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size
+    ) {
 
         Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
+
         return categoryService.getAll(pageable);
     }
 
     @GetMapping("/{id}")
-    public CategoryDTO getById(@PathVariable Long id) {
+    public CategoryDTO getById(
+            @PathVariable Long id
+    ) {
+
         return categoryService.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CategoryDTO create(@RequestBody CategoryDTO dto) {
+    public CategoryDTO create(
+            @RequestBody CategoryDTO dto
+    ) {
+
         return categoryService.create(dto);
     }
-
 
     @PostMapping("/search")
     public SearchResult<CategoryDTO> search(
             @RequestBody CategorySearchQuery request
     ) {
+
         return categoryService.search(request);
     }
-
 
     @PutMapping("/{id}")
     public CategoryDTO update(
             @PathVariable Long id,
-            @RequestBody CategoryDTO dto) {
+            @RequestBody CategoryDTO dto
+    ) {
 
         return categoryService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(
+            @PathVariable Long id
+    ) {
+
         categoryService.delete(id);
     }
 }

@@ -20,10 +20,10 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "observations")
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Observation extends AbstractEntity {
     private @Nullable LocalDateTime date;
     private Boolean isSynced = false;

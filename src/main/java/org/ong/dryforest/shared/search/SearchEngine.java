@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.shared.search;
 
 import jakarta.persistence.criteria.*;
@@ -20,7 +21,6 @@ public final class SearchEngine {
             CriteriaBuilder cb,
             Root<?> root
     ) {
-
         if (filters == null) {
             return cb.conjunction();
         }
@@ -28,26 +28,27 @@ public final class SearchEngine {
         List<Predicate> andPredicates = new ArrayList<>();
         List<Predicate> orPredicates = new ArrayList<>();
 
-        for (var field : SearchUtils.getAllFields(filters.getClass())) {
+        for (Field field : SearchUtils.getAllFields(filters.getClass())) {
             Searchable ann = field.getAnnotation(Searchable.class);
 
             if (ann == null) {
                 continue;
             }
 
-            var value = getValue(filters, field);
+            Object value = getValue(filters, field);
 
-            if (value == null && ann.nullable()) {
+            // Un filtre absent ne participe pas à la recherche.
+            if (value == null) {
                 continue;
             }
 
-            var pathKey = ann.field().isBlank()
+            String pathKey = ann.field().isBlank()
                     ? field.getName()
                     : ann.field();
 
             Path<?> path = resolvePath(root, pathKey);
 
-            var predicate = buildPredicate(
+            Predicate predicate = buildPredicate(
                     cb,
                     path,
                     value,
@@ -61,20 +62,39 @@ public final class SearchEngine {
             }
         }
 
-        var andPart = andPredicates.isEmpty() ? null : cb.and(andPredicates.toArray(new Predicate[0]));
-        var orPart = orPredicates.isEmpty() ? null : cb.or(orPredicates.toArray(new Predicate[0]));
+        Predicate andPart = andPredicates.isEmpty()
+                ? null
+                : cb.and(andPredicates.toArray(new Predicate[0]));
+
+        Predicate orPart = orPredicates.isEmpty()
+                ? null
+                : cb.or(orPredicates.toArray(new Predicate[0]));
 
         if (andPart != null && orPart != null) {
             return cb.and(andPart, orPart);
         }
 
-        return andPart != null ? andPart : orPart != null ? orPart : cb.conjunction();
-    }
+        if (andPart != null) {
+            return andPart;
+        }
 
+        if (orPart != null) {
+            return orPart;
+        }
+
+        return cb.conjunction();
+    }
 
     private static Object getValue(Object obj, Field field) {
         try {
+            if (!field.trySetAccessible()) {
+                throw new IllegalAccessException(
+                        "Cannot access field: " + field.getName()
+                );
+            }
+
             return field.get(obj);
+
         } catch (IllegalAccessException e) {
             throw new ApiException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -84,29 +104,27 @@ public final class SearchEngine {
         }
     }
 
-
     private static Path<?> resolvePath(
             Root<?> root,
-            String fieldPath) {
-
+            String fieldPath
+    ) {
         String[] parts = fieldPath.split("\\.");
 
         if (parts.length == 1) {
             return root.get(parts[0]);
         }
 
-        jakarta.persistence.criteria.From<?, ?> current = root;
+        From<?, ?> current = root;
 
         for (int i = 0; i < parts.length - 1; i++) {
             current = current.join(
                     parts[i],
-                    jakarta.persistence.criteria.JoinType.LEFT
+                    JoinType.LEFT
             );
         }
 
         return current.get(parts[parts.length - 1]);
     }
-
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Predicate buildPredicate(
@@ -115,7 +133,6 @@ public final class SearchEngine {
             Object value,
             Searchable.Type type
     ) {
-
         return switch (type) {
 
             case EQUAL -> cb.equal(path, value);

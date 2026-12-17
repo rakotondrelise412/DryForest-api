@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -102,8 +101,9 @@ public class ZoneTypeService {
 
     private void saveTranslations(
             ZoneType zoneType,
-            List<ZoneTypeTranslationDTO> translationDTOs
-    ) {
+            List<ZoneTypeTranslationDTO> translationDTOs) {
+
+        zoneType.getTranslations().clear();
 
         for (ZoneTypeTranslationDTO dto : translationDTOs) {
 
@@ -111,22 +111,9 @@ public class ZoneTypeService {
                 continue;
             }
 
-            Optional<ZoneTypeTranslation> existing =
-                    zoneType.getTranslations()
-                            .stream()
-                            .filter(translation ->
-                                    translation.getLocale() == dto.getLocale()
-                            )
-                            .findFirst();
-
-            if (existing.isPresent()) {
-                existing.get().setName(dto.getName().trim());
-
-            } else {
-                zoneType.getTranslations().add(
-                        zoneTypeMapper.toTranslation(zoneType, dto)
-                );
-            }
+            zoneType.getTranslations().add(
+                    zoneTypeMapper.toTranslation(zoneType, dto)
+            );
         }
     }
 }

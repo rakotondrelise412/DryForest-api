@@ -18,6 +18,8 @@ public interface ZoneRepository
 
     Page<Zone> findAllByIsDeletedFalse(Pageable pageable);
 
+    Optional<Zone> findByIdAndIsDeletedFalse(Long id);
+
     Optional<Zone> findByUuidAndIsDeletedFalse(UUID uuid);
 
     @Query("""

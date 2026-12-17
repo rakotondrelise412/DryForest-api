@@ -1,11 +1,14 @@
-
 package org.ong.dryforest.modules.zone.zoneNeed;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.ong.dryforest.enums.NeedPriority;
+import org.ong.dryforest.enums.ZoneNeedType;
 import org.ong.dryforest.shared.search.AbstractSearchQuery;
 import org.ong.dryforest.shared.search.Searchable;
+
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -16,10 +19,25 @@ public class ZoneNeedSearchQuery extends AbstractSearchQuery {
     private Long id;
 
     @Searchable
-    private String uuid;
+    private UUID uuid;
 
     @Searchable
-    private Boolean isSynced;
+    private ZoneNeedType needType;
+
+    @Searchable
+    private NeedPriority priority;
+
+    @Searchable(
+            field = "translations.name",
+            type = Searchable.Type.CONTAINS
+    )
+    private String name;
+
+    @Searchable(
+            field = "translations.description",
+            type = Searchable.Type.CONTAINS
+    )
+    private String description;
 
     @Searchable(field = "zone.id")
     private Long zoneId;

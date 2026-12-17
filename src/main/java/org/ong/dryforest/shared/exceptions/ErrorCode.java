@@ -10,6 +10,7 @@ public enum ErrorCode {
     FORBIDDEN,
 
     INVALID_SORT_FIELD,
+    INVALID_REQUEST,
 
     USER_NOT_FOUND,
 

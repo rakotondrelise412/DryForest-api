@@ -2,6 +2,7 @@ package org.ong.dryforest.modules.species;
 
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.ong.dryforest.enums.Locale;
 import org.ong.dryforest.modules.species.dto.SpeciesDTO;
 import org.ong.dryforest.modules.species.dto.SpeciesTranslationDTO;
 import org.ong.dryforest.modules.species.speciesType.SpeciesType;
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +32,7 @@ public class SpeciesService {
 
     @Transactional(readOnly = true)
     public Page<SpeciesDTO> getAll(Pageable pageable) {
-        return speciesRepository.findAll(pageable)
+        return speciesRepository.findAllByIsDeletedFalse(pageable)
                 .map(speciesMapper::toDTO);
     }
 
@@ -46,7 +49,7 @@ public class SpeciesService {
         );
 
         Species species = new Species();
-        species.setScientificName(dto.getScientificName());
+        species.setScientificName(dto.getScientificName().trim());
         species.setDensity(dto.getDensity());
         species.setSpeciesType(
                 getSpeciesTypeOrNull(dto.getSpeciesTypeId())
@@ -70,7 +73,7 @@ public class SpeciesService {
                 id
         );
 
-        species.setScientificName(dto.getScientificName());
+        species.setScientificName(dto.getScientificName().trim());
         species.setDensity(dto.getDensity());
         species.setSpeciesType(
                 getSpeciesTypeOrNull(dto.getSpeciesTypeId())
@@ -85,7 +88,9 @@ public class SpeciesService {
     }
 
     public void delete(Long id) {
-        speciesRepository.delete(getSpeciesOrThrow(id));
+        Species species = getSpeciesOrThrow(id);
+        species.setDeleted(true);
+        speciesRepository.save(species);
     }
 
     @Transactional(readOnly = true)
@@ -97,20 +102,24 @@ public class SpeciesService {
 
     private Species getSpeciesOrThrow(Long id) {
         return ServiceUtils.getOrThrow(
-                () -> speciesRepository.findById(id),
+                () -> speciesRepository.findByIdAndIsDeletedFalse(id),
                 ErrorCode.SPECIES_NOT_FOUND,
                 "Species not found with id: " + id
         );
     }
 
     @Nullable
-    private SpeciesType getSpeciesTypeOrNull(@Nullable Long speciesTypeId) {
+    private SpeciesType getSpeciesTypeOrNull(
+            @Nullable Long speciesTypeId
+    ) {
         if (speciesTypeId == null) {
             return null;
         }
 
         return ServiceUtils.getOrThrow(
-                () -> speciesTypeRepository.findById(speciesTypeId),
+                () -> speciesTypeRepository.findByIdAndIsDeletedFalse(
+                        speciesTypeId
+                ),
                 ErrorCode.SPECIES_TYPE_NOT_FOUND,
                 "SpeciesType not found with id: " + speciesTypeId
         );
@@ -120,11 +129,18 @@ public class SpeciesService {
             Species species,
             List<SpeciesTranslationDTO> translationDTOs
     ) {
-        for (SpeciesTranslationDTO dto : translationDTOs) {
-            if (dto.getName().isBlank()) {
-                continue;
-            }
+        Set<Locale> submittedLocales = translationDTOs.stream()
+                .map(SpeciesTranslationDTO::getLocale)
+                .collect(Collectors.toSet());
 
+        // Supprimer les traductions absentes du PUT
+        species.getTranslations().removeIf(
+                translation ->
+                        !submittedLocales.contains(translation.getLocale())
+        );
+
+        // Ajouter ou modifier les traductions
+        for (SpeciesTranslationDTO dto : translationDTOs) {
             String name = dto.getName().trim();
 
             var translation = species.getTranslations()
@@ -135,7 +151,6 @@ public class SpeciesService {
 
             if (translation == null) {
                 translation = speciesMapper.toTranslation(species, dto);
-                translation.setName(name);
                 species.getTranslations().add(translation);
             } else {
                 translation.setName(name);

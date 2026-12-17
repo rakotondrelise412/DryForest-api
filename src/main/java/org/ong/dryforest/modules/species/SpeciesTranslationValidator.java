@@ -1,4 +1,3 @@
-
 package org.ong.dryforest.modules.species;
 
 import lombok.RequiredArgsConstructor;
@@ -22,16 +21,16 @@ public class SpeciesTranslationValidator {
         validateTranslationList(translationDTOs);
 
         for (SpeciesTranslationDTO dto : translationDTOs) {
-            if (dto.getName().isBlank()) {
-                continue;
-            }
-
             String name = dto.getName().trim();
 
-            if (speciesRepository.existsDuplicateTranslation(name)) {
+            if (speciesRepository.existsDuplicateTranslation(
+                    name,
+                    dto.getLocale()
+            )) {
                 throw new IllegalArgumentException(
                         "Le nom '" + name
-                                + "' existe déjà dans une autre espèce."
+                                + "' existe déjà pour la langue "
+                                + dto.getLocale() + "."
                 );
             }
         }
@@ -45,10 +44,6 @@ public class SpeciesTranslationValidator {
         validateTranslationList(translationDTOs);
 
         for (SpeciesTranslationDTO dto : translationDTOs) {
-            if (dto.getName().isBlank()) {
-                continue;
-            }
-
             String name = dto.getName().trim();
 
             var existingTranslation = species.getTranslations()
@@ -65,10 +60,14 @@ public class SpeciesTranslationValidator {
             }
 
             if (speciesRepository.existsDuplicateTranslationForUpdate(
-                    name, speciesId)) {
+                    name,
+                    dto.getLocale(),
+                    speciesId
+            )) {
                 throw new IllegalArgumentException(
                         "Le nom '" + name
-                                + "' existe déjà dans une autre espèce."
+                                + "' existe déjà pour la langue "
+                                + dto.getLocale() + "."
                 );
             }
         }

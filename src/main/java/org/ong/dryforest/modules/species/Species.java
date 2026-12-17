@@ -1,16 +1,11 @@
-
 package org.ong.dryforest.modules.species;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.SQLRestriction;
 import org.jspecify.annotations.Nullable;
 import org.ong.dryforest.modules.site.Site;
 import org.ong.dryforest.modules.species.speciesType.SpeciesType;
@@ -21,6 +16,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "species")
+@SQLRestriction("is_deleted = false")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -32,7 +28,8 @@ public class Species extends AbstractEntity {
     private Double density = 0.0;
 
     @Nullable
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "species_type_id")
     private SpeciesType speciesType;
 
     @ManyToMany(mappedBy = "species")

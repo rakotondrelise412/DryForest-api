@@ -1,6 +1,11 @@
-
 package org.ong.dryforest.modules.species.dto;
 
+import jakarta.annotation.Nullable;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,12 +23,17 @@ public class SpeciesDTO extends AbstractTimestamps {
 
     private Long id;
 
+    @NotBlank(message = "Le nom scientifique est obligatoire.")
     private String scientificName;
 
-    private Double density;
+    @PositiveOrZero(message = "La densité doit être positive ou égale à zéro.")
+    private double density = 0.0;
 
+    @Nullable
     private Long speciesTypeId;
 
-    private List<SpeciesTranslationDTO> translations =
-            new ArrayList<>();
+    @NotNull(message = "La liste des traductions est obligatoire.")
+    @Size(min = 1, message = "Au moins une traduction est obligatoire.")
+    @Valid
+    private List<SpeciesTranslationDTO> translations = new ArrayList<>();
 }

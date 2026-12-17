@@ -1,4 +1,3 @@
-
 package org.ong.dryforest.modules.species;
 
 import jakarta.persistence.Column;

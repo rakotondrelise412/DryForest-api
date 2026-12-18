@@ -1,5 +1,7 @@
 package org.ong.dryforest.modules.severity.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +17,10 @@ public class SeverityTranslationDTO extends AbstractTimestamps {
 
     private Long id;
 
+    @NotNull(message = "La langue est obligatoire")
     private Locale locale;
 
+    @NotBlank(message = "Le nom est obligatoire")
     private String name;
+
 }

@@ -9,8 +9,8 @@ import lombok.RequiredArgsConstructor;
 public enum NeedPriority {
 
     LOW("needPriority.low"),
-    MEDIUM("needPriority.medium"),
-    HIGH("needPriority.high");
+    NORMAL("needPriority.normal"),
+    URGENT("needPriority.urgent");
 
     private final String messageKey;
 }

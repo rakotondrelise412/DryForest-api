@@ -1,5 +1,7 @@
 package org.ong.dryforest.modules.species.speciesType.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,6 +17,9 @@ import java.util.List;
 public class SpeciesTypeDTO extends AbstractTimestamps {
 
     private Long id;
+
+    @NotEmpty(message = "Au moins une traduction est obligatoire")
+    @Valid
     private List<SpeciesTypeTranslationDTO> translations;
 }
 

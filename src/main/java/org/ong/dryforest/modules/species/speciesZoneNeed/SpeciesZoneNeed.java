@@ -1,3 +1,4 @@
+
 package org.ong.dryforest.modules.species.speciesZoneNeed;
 
 import jakarta.persistence.*;
@@ -11,16 +12,25 @@ import org.ong.dryforest.shared.base.AbstractEntity;
 import java.util.UUID;
 
 @Entity
-@Table(name = "species_zone_need")
-@NoArgsConstructor
+@Table(
+        name = "species_zone_need",
+        indexes = {
+                @Index(
+                        name = "idx_species_zone_need_species",
+                        columnList = "id_species"
+                ),
+                @Index(
+                        name = "idx_species_zone_need_zone_need",
+                        columnList = "id_zone_need"
+                )
+        }
+)
 @Getter
 @Setter
+@NoArgsConstructor
 public class SpeciesZoneNeed extends AbstractEntity {
 
-    @Column(nullable = false)
-    private Boolean isSynced = false;
-
-    @Column(columnDefinition = "uuid", unique = true)
+    @Column(nullable = false, unique = true, updatable = false)
     private UUID uuid;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

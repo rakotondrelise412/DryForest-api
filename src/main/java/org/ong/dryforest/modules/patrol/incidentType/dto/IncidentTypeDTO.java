@@ -1,5 +1,7 @@
 package org.ong.dryforest.modules.patrol.incidentType.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,5 +18,7 @@ public class IncidentTypeDTO extends AbstractTimestamps {
 
     private Long id;
 
+    @NotEmpty(message = "Au moins une traduction est obligatoire")
+    @Valid
     private List<IncidentTypeTranslationDTO> translations;
 }

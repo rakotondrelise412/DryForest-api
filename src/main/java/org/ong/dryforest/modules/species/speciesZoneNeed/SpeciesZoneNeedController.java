@@ -1,7 +1,9 @@
+
 package org.ong.dryforest.modules.species.speciesZoneNeed;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,19 +17,18 @@ public class SpeciesZoneNeedController {
     private final SpeciesZoneNeedService service;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public List<SpeciesZoneNeedDTO> findAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
-    public SpeciesZoneNeedDTO findById(@PathVariable Long id) {
+    public SpeciesZoneNeedDTO findById(
+            @PathVariable Long id
+    ) {
         return service.findById(id);
     }
 
     @GetMapping("/uuid/{uuid}")
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public SpeciesZoneNeedDTO findByUuid(
             @PathVariable UUID uuid
     ) {
@@ -35,30 +36,30 @@ public class SpeciesZoneNeedController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('REFERENCE_CREATE')")
+    @ResponseStatus(HttpStatus.CREATED)
     public SpeciesZoneNeedDTO create(
-            @RequestBody SpeciesZoneNeedDTO dto
+            @Valid @RequestBody SpeciesZoneNeedDTO dto
     ) {
         return service.create(dto);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('REFERENCE_UPDATE')")
     public SpeciesZoneNeedDTO update(
             @PathVariable Long id,
-            @RequestBody SpeciesZoneNeedDTO dto
+            @Valid @RequestBody SpeciesZoneNeedDTO dto
     ) {
         return service.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('REFERENCE_DELETE')")
-    public void delete(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
+            @PathVariable Long id
+    ) {
         service.delete(id);
     }
 
     @GetMapping("/species/{idSpecies}")
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public List<SpeciesZoneNeedDTO> findBySpecies(
             @PathVariable Long idSpecies
     ) {
@@ -66,11 +67,9 @@ public class SpeciesZoneNeedController {
     }
 
     @GetMapping("/zone-need/{idZoneNeed}")
-    @PreAuthorize("hasAuthority('REFERENCE_READ')")
     public List<SpeciesZoneNeedDTO> findByZoneNeed(
             @PathVariable Long idZoneNeed
     ) {
         return service.findByZoneNeed(idZoneNeed);
     }
 }
-

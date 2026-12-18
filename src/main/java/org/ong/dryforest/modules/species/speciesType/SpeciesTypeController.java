@@ -1,6 +1,7 @@
 
 package org.ong.dryforest.modules.species.speciesType;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.species.speciesType.dto.SpeciesTypeDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -40,7 +41,7 @@ public class SpeciesTypeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SpeciesTypeDTO create(
-            @RequestBody SpeciesTypeDTO dto
+            @Valid @RequestBody SpeciesTypeDTO dto
     ) {
         return speciesTypeService.create(dto);
     }
@@ -55,7 +56,7 @@ public class SpeciesTypeController {
     @PutMapping("/{id}")
     public SpeciesTypeDTO update(
             @PathVariable Long id,
-            @RequestBody SpeciesTypeDTO dto
+            @Valid @RequestBody SpeciesTypeDTO dto
     ) {
         return speciesTypeService.update(id, dto);
     }

@@ -1,12 +1,12 @@
 
 package org.ong.dryforest.modules.species.speciesZoneNeed;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.species.Species;
 import org.ong.dryforest.modules.species.SpeciesRepository;
 import org.ong.dryforest.modules.zone.zoneNeed.ZoneNeed;
 import org.ong.dryforest.modules.zone.zoneNeed.ZoneNeedRepository;
-import org.ong.dryforest.shared.exceptions.ErrorCode;
 import org.ong.dryforest.shared.utils.ServiceUtils;
 import org.springframework.stereotype.Component;
 
@@ -32,8 +32,7 @@ public class SpeciesZoneNeedMapper {
                 ServiceUtils.requireId(
                         entity.getZoneNeed().getId(),
                         "ZoneNeed ID must not be null"
-                ),
-                entity.getIsSynced()
+                )
         );
     }
 
@@ -51,27 +50,23 @@ public class SpeciesZoneNeedMapper {
             SpeciesZoneNeed entity
     ) {
 
-        Species species = ServiceUtils.getOrThrow(
-                () -> speciesRepository.findById(
-                        ServiceUtils.requireId(
-                                dto.getIdSpecies(),
-                                "Species ID must not be null"
+        Species species = speciesRepository
+                .findByIdAndIsDeletedFalse(dto.getIdSpecies())
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Espèce introuvable ou supprimée : "
+                                        + dto.getIdSpecies()
                         )
-                ),
-                ErrorCode.INTERNAL_ERROR,
-                "Species introuvable : " + dto.getIdSpecies()
-        );
+                );
 
-        ZoneNeed zoneNeed = ServiceUtils.getOrThrow(
-                () -> zoneNeedRepository.findById(
-                        ServiceUtils.requireId(
-                                dto.getIdZoneNeed(),
-                                "ZoneNeed ID must not be null"
+        ZoneNeed zoneNeed = zoneNeedRepository
+                .findByIdAndIsDeletedFalse(dto.getIdZoneNeed())
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Besoin de zone introuvable ou supprimé : "
+                                        + dto.getIdZoneNeed()
                         )
-                ),
-                ErrorCode.INTERNAL_ERROR,
-                "ZoneNeed introuvable : " + dto.getIdZoneNeed()
-        );
+                );
 
         entity.setSpecies(species);
         entity.setZoneNeed(zoneNeed);

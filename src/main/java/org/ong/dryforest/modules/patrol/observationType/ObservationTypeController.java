@@ -1,5 +1,6 @@
 package org.ong.dryforest.modules.patrol.observationType;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.patrol.observationType.dto.ObservationTypeDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -40,7 +41,7 @@ public class ObservationTypeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ObservationTypeDTO create(
-            @RequestBody ObservationTypeDTO dto
+            @Valid @RequestBody ObservationTypeDTO dto
     ) {
         return observationTypeService.create(dto);
     }
@@ -55,7 +56,7 @@ public class ObservationTypeController {
     @PutMapping("/{id}")
     public ObservationTypeDTO update(
             @PathVariable Long id,
-            @RequestBody ObservationTypeDTO dto
+            @Valid @RequestBody ObservationTypeDTO dto
     ) {
         return observationTypeService.update(id, dto);
     }

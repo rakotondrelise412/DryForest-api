@@ -12,20 +12,28 @@ import java.util.UUID;
 public interface SpeciesZoneNeedRepository
         extends JpaRepository<SpeciesZoneNeed, Long> {
 
-    Optional<SpeciesZoneNeed> findByUuid(UUID uuid);
+    List<SpeciesZoneNeed> findAllByIsDeletedFalse();
+
+    Optional<SpeciesZoneNeed> findByIdAndIsDeletedFalse(Long id);
+
+    Optional<SpeciesZoneNeed> findByUuidAndIsDeletedFalse(UUID uuid);
 
     boolean existsByUuid(UUID uuid);
 
-    List<SpeciesZoneNeed> findAllBySpecies_Id(Long speciesId);
+    List<SpeciesZoneNeed> findAllBySpecies_IdAndIsDeletedFalse(
+            Long speciesId
+    );
 
-    List<SpeciesZoneNeed> findAllByZoneNeed_Id(Long zoneNeedId);
+    List<SpeciesZoneNeed> findAllByZoneNeed_IdAndIsDeletedFalse(
+            Long zoneNeedId
+    );
 
-    boolean existsBySpecies_IdAndZoneNeed_Id(
+    boolean existsBySpecies_IdAndZoneNeed_IdAndIsDeletedFalse(
             Long speciesId,
             Long zoneNeedId
     );
 
-    boolean existsBySpecies_IdAndZoneNeed_IdAndIdNot(
+    boolean existsBySpecies_IdAndZoneNeed_IdAndIsDeletedFalseAndIdNot(
             Long speciesId,
             Long zoneNeedId,
             Long id

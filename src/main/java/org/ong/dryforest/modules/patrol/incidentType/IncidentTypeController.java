@@ -1,5 +1,6 @@
 package org.ong.dryforest.modules.patrol.incidentType;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.patrol.incidentType.dto.IncidentTypeDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -41,7 +42,7 @@ public class IncidentTypeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public IncidentTypeDTO create(
-            @RequestBody IncidentTypeDTO dto
+            @Valid @RequestBody IncidentTypeDTO dto
     ) {
 
         return incidentTypeService.create(dto);
@@ -58,7 +59,7 @@ public class IncidentTypeController {
     @PutMapping("/{id}")
     public IncidentTypeDTO update(
             @PathVariable Long id,
-            @RequestBody IncidentTypeDTO dto
+            @Valid @RequestBody IncidentTypeDTO dto
     ) {
 
         return incidentTypeService.update(id, dto);

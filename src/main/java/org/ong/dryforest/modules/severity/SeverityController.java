@@ -1,5 +1,6 @@
 package org.ong.dryforest.modules.severity;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.severity.dto.SeverityDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -45,7 +46,7 @@ public class SeverityController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SeverityDTO create(
-            @RequestBody SeverityDTO severityDTO
+            @Valid  @RequestBody SeverityDTO severityDTO
     ) {
 
         return severityService.create(severityDTO);
@@ -61,7 +62,7 @@ public class SeverityController {
     @PutMapping("/{id}")
     public SeverityDTO update(
             @PathVariable Long id,
-            @RequestBody SeverityDTO severityDTO
+            @Valid @RequestBody SeverityDTO severityDTO
     ) {
 
         return severityService.update(id, severityDTO);

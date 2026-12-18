@@ -1,6 +1,7 @@
 
 package org.ong.dryforest.modules.category;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.category.dto.CategoryDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -44,7 +45,7 @@ public class CategoryController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryDTO create(
-            @RequestBody CategoryDTO dto
+            @Valid @RequestBody CategoryDTO dto
     ) {
 
         return categoryService.create(dto);
@@ -61,7 +62,7 @@ public class CategoryController {
     @PutMapping("/{id}")
     public CategoryDTO update(
             @PathVariable Long id,
-            @RequestBody CategoryDTO dto
+            @Valid @RequestBody CategoryDTO dto
     ) {
 
         return categoryService.update(id, dto);

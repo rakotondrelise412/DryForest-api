@@ -26,7 +26,6 @@ public class ZoneNeedMapper {
         ));
 
         dto.setUuid(entity.getUuid());
-        dto.setIsSynced(entity.isSynced());
 
         dto.setNeedType(entity.getNeedType());
         dto.setPriority(entity.getPriority());

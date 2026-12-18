@@ -37,7 +37,7 @@ public class ZoneNeed extends AbstractEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private NeedPriority priority = NeedPriority.MEDIUM;
+    private NeedPriority priority = NeedPriority.NORMAL;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "zone_id", nullable = false)

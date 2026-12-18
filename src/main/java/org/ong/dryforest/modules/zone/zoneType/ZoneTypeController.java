@@ -1,5 +1,6 @@
 package org.ong.dryforest.modules.zone.zoneType;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.zone.zoneType.dto.ZoneTypeDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -41,7 +42,7 @@ public class ZoneTypeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ZoneTypeDTO create(
-            @RequestBody ZoneTypeDTO dto
+            @Valid @RequestBody ZoneTypeDTO dto
     ) {
         return zoneTypeService.create(dto);
     }
@@ -56,7 +57,7 @@ public class ZoneTypeController {
     @PutMapping("/{id}")
     public ZoneTypeDTO update(
             @PathVariable Long id,
-            @RequestBody ZoneTypeDTO dto
+            @Valid @RequestBody ZoneTypeDTO dto
     ) {
         return zoneTypeService.update(id, dto);
     }

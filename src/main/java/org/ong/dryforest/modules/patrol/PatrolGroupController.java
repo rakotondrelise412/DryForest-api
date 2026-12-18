@@ -1,6 +1,7 @@
 
 package org.ong.dryforest.modules.patrol;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ong.dryforest.modules.patrol.dto.PatrolGroupDTO;
 import org.ong.dryforest.shared.search.SearchResult;
@@ -44,7 +45,7 @@ public class PatrolGroupController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PatrolGroupDTO create(
-            @RequestBody PatrolGroupDTO dto
+            @Valid @RequestBody PatrolGroupDTO dto
     ) {
 
         return patrolGroupService.create(dto);
@@ -61,7 +62,7 @@ public class PatrolGroupController {
     @PutMapping("/{id}")
     public PatrolGroupDTO update(
             @PathVariable Long id,
-            @RequestBody PatrolGroupDTO dto
+            @Valid @RequestBody PatrolGroupDTO dto
     ) {
 
         return patrolGroupService.update(id, dto);

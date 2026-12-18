@@ -28,8 +28,6 @@ public class ZoneNeedDTO extends AbstractTimestamps {
 
     private UUID uuid;
 
-    private Boolean isSynced;
-
     private String needTypeLabel;
     private String priorityLabel;
 
